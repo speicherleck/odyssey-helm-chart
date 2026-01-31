@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  name: odyssey-deployment
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      odyssey/selector: odyssey
+  template:
+    spec:
+      containers:
+        - args:
+            - /etc/odyssey/odyssey.conf
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          livenessProbe:
+            failureThreshold: 4
+            initialDelaySeconds: 8
+            periodSeconds: 8
+            tcpSocket:
+              port: postgres
+            timeoutSeconds: 4
+          name: odyssey
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+              name: postgres
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 4
+            initialDelaySeconds: 4
+            periodSeconds: 4
+            tcpSocket:
+              port: postgres
+            timeoutSeconds: 4
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - mountPath: /etc/odyssey/
+              name: configuration
+              readOnly: true
+      volumes:
+        - name: configuration
+          secret:
+            items:
+              - key: {{ .Values.configuration.key }}
+                path: /odyssey.conf
+            secretName: {{ .Values.configuration.existingSecret }}

@@ -1,0 +1,25 @@
+---
+
+configuration:
+  existingSecret: odyssey-configuration
+  key: odyssey.conf
+
+image:
+  pullPolicy: IfNotPresent
+  repository: ghcr.io/yandex/odyssey
+  tag: v1.5.0
+
+replicaCount: 1
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+service:
+  port: 6432
+  targetPort: 6432
+  type: ClusterIP
